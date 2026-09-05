@@ -11,7 +11,8 @@
     <meta name="theme-color" content="#f4f4f5" media="(prefers-color-scheme: light)">
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Permissions-Policy" content="geolocation=(), microphone=(self), camera=(self), payment=(), usb=()">
+    <meta http-equiv="Permissions-Policy"
+        content="geolocation=(), microphone=(self), camera=(self), payment=(), usb=()">
     <link rel="icon" type="image/png" href="images/transparent-logo.svg">
     <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -78,7 +79,8 @@
                     </svg>
                     Continue with Google
                 </button>
-                <button type="button" class="social-btn" onclick="loginWithFacebook()" aria-label="Continue with Facebook">
+                <button type="button" class="social-btn" onclick="loginWithFacebook()"
+                    aria-label="Continue with Facebook">
                     <svg viewBox="0 0 24 24" fill="#1877F2" aria-hidden="true">
                         <path
                             d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
@@ -97,13 +99,14 @@
                 <div class="form-message" id="loginFormMessage" role="alert" aria-live="polite"></div>
                 <div class="form-group">
                     <label class="form-label" for="email">Email <span class="req" aria-hidden="true">*</span></label>
-                    <input type="email" id="email" name="email" class="form-input" placeholder="you@example.com"
-                        autocomplete="username" autocapitalize="none" spellcheck="false" required
-                        aria-required="true" aria-describedby="emailHelp">
+                    <input type="email" id="email" name="email" class="form-input" placeholder="Email Address"
+                        autocomplete="username" autocapitalize="none" spellcheck="false" required aria-required="true"
+                        aria-describedby="emailHelp">
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="password">Password <span class="req" aria-hidden="true">*</span></label>
+                    <label class="form-label" for="password">Password <span class="req"
+                            aria-hidden="true">*</span></label>
                     <div class="input-wrapper">
                         <input type="password" id="password" name="password" class="form-input"
                             placeholder="Enter your password" autocomplete="current-password" required
@@ -189,7 +192,8 @@
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                     aria-hidden="true">
                     <circle cx="12" cy="12" r="4" />
-                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                    <path
+                        d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
                 </svg>
                 <svg class="theme-switch__icon theme-switch__icon--moon" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"

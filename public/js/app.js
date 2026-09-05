@@ -200,72 +200,14 @@ document.addEventListener("DOMContentLoaded", () => {
     ThemeManager.init();
     // Custom cursor removed — using default system cursor
     // initCustomCursor();
-    initConnectionMonitor();
 });
 
 /* ══════════════════════════════════════════════════════════════════════════
    CONNECTION MONITOR
    ══════════════════════════════════════════════════════════════════════════ */
 
-let connectionBanner = null;
-let connectionCheckTimer = null;
-let lastConnectionState = null;
-
-function setConnectionBanner(state, message) {
-    if (!connectionBanner) {
-        connectionBanner = document.createElement("div");
-        connectionBanner.className = "connection-banner";
-        connectionBanner.setAttribute("role", "status");
-        connectionBanner.setAttribute("aria-live", "polite");
-        document.body.prepend(connectionBanner);
-    }
-    if (!state) {
-        connectionBanner.classList.remove("show", "error");
-        return;
-    }
-    connectionBanner.classList.add("show");
-    connectionBanner.classList.toggle("error", state === "error");
-    connectionBanner.textContent = message;
-}
-
-async function checkConnection() {
-    /* Same-origin /api/health. If the network is down or the server is
-       unreachable, surface a banner. */
-    try {
-        const c = new AbortController();
-        const t = setTimeout(() => c.abort(), 5000);
-        const res = await fetch("/api/health", { cache: "no-store", signal: c.signal });
-        clearTimeout(t);
-        if (res.ok) {
-            if (lastConnectionState !== "ok") {
-                setConnectionBanner(null);
-                lastConnectionState = "ok";
-            }
-        } else {
-            if (lastConnectionState !== "error") {
-                setConnectionBanner("error", "Server unavailable — some features may not work.");
-                lastConnectionState = "error";
-            }
-        }
-    } catch (e) {
-        if (lastConnectionState !== "error") {
-            setConnectionBanner("error", "You are offline — reconnecting…");
-            lastConnectionState = "error";
-        }
-    }
-}
-
 function initConnectionMonitor() {
-    /* Skip the check on auth pages — they should not show a banner
-       before the user has logged in. */
-    if (document.body.classList.contains("auth-page")) return;
-    checkConnection();
-    if (connectionCheckTimer) clearInterval(connectionCheckTimer);
-    connectionCheckTimer = setInterval(checkConnection, 30000);
-    window.addEventListener("online", () => checkConnection());
-    window.addEventListener("offline", () =>
-        setConnectionBanner("error", "You are offline — reconnecting…")
-    );
+    /* Frontend-only build: no backend to monitor. */
 }
 
 function escapeHtml(str) {

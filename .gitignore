@@ -1,11 +1,7 @@
-# Python
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-*.egg-info/
+# Build / bundler output
 dist/
 build/
+node_modules/
 
 # Local / IDE
 .local/
@@ -18,10 +14,11 @@ desktop.ini
 Thumbs.db
 .DS_Store
 
-# App data (SQLite etc.)
+# Database
 data/
 *.db
 *.sqlite3
+*.mdb
 
 # Env (never commit secrets)
 .env
@@ -29,8 +26,8 @@ data/
 .env.production
 !.env.example
 
-# ML Models
-models/
+# Frontend assets
+images/*.pdf
 
 # Debug captures (local testing only)
 debug_*.png

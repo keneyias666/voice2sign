@@ -1,24 +1,20 @@
 /**
- * VoiceVerSign – API client (same-origin only).
- * API base URL and WebSocket endpoints are NOT user-configurable in the browser
- * (secrets and server routing belong on the server / reverse proxy).
+ * VoiceVerSign – API client (Offline mode)
+ *
+ * This version works without a backend by mocking all API endpoints
+ * and storing data in localStorage.
  */
+
 const ApiClient = (() => {
-    /** Always use the current origin so requests go to the same host that served the app. */
+    let _baseUrl = ""; // Kept for compatibility but not used
+
     function getBaseUrl() {
-        return "";
+        return _baseUrl;
     }
 
-    /** Deprecated: kept for compatibility; does nothing. */
-    function setBaseUrl() {
-        /* Server URL is not exposed to end users. */
-    }
-
-    /** Remove legacy keys from older builds. */
-    try {
-        localStorage.removeItem("apiBaseUrl");
-    } catch (e) {
-        /* ignore */
+    /** Set the backend base URL (kept for compatibility). */
+    function setBaseUrl(url) {
+        _baseUrl = url.replace(/\/+$/, "");
     }
 
     function getToken() {
@@ -27,6 +23,7 @@ const ApiClient = (() => {
 
     function setToken(token) {
         if (token) localStorage.setItem("authToken", token);
+        else localStorage.removeItem("authToken");
     }
 
     function clearToken() {
@@ -37,184 +34,340 @@ const ApiClient = (() => {
         return !!getToken();
     }
 
-    async function request(path, options = {}) {
-        const url = `${getBaseUrl()}${path}`;
-        const headers = {
-            "Content-Type": "application/json",
-            ...(options.headers || {}),
+    // Helper to generate mock user data
+    function generateMockUser() {
+        const name = localStorage.getItem("userName") || "Demo User";
+        const email = localStorage.getItem("userEmail") || "demo@example.com";
+        const userType = localStorage.getItem("userType") || "hearing";
+
+        return {
+            id: "mock-user-id",
+            name,
+            email,
+            userType,
+            avatar: null
         };
+    }
 
-        const token = getToken();
-        if (token) {
-            headers["Authorization"] = `Bearer ${token}`;
+    // Helper to generate mock auth response
+    function generateMockAuthResponse(user) {
+        const token = "mock-jwt-token-" + Math.random().toString(36).substr(2, 9);
+        return {
+            token,
+            user
+        };
+    }
+
+    async function request(path, options = {}) {
+        // Simulate network delay
+        await new Promise(resolve => setTimeout(resolve, 300));
+
+        // Handle offline mode - mock all API endpoints
+        if (path.startsWith("/api/auth/")) {
+            return handleAuthEndpoints(path, options);
+        } else if (path.startsWith("/api/admin/")) {
+            return handleAdminEndpoints(path, options);
+        } else if (path.startsWith("/api/chats/")) {
+            return handleChatsEndpoints(path, options);
+        } else if (path.startsWith("/api/preferences")) {
+            return handlePreferencesEndpoints(path, options);
+        } else if (path.startsWith("/api/input/")) {
+            return handleDeviceEndpoints(path, options);
+        } else if (path.startsWith("/api/pipeline/")) {
+            return handlePipelineEndpoints(path, options);
+        } else {
+            // For unknown endpoints, return empty success response
+            return { success: true };
         }
+    }
 
-        const response = await fetch(url, { ...options, headers });
+    /* ── Auth Endpoints ── */
+    function handleAuthEndpoints(path, options) {
+        if (path === "/api/auth/login" && options.method === "POST") {
+            const body = JSON.parse(options.body);
+            // Simple mock validation
+            if (body.email && body.password) {
+                // Store user info
+                localStorage.setItem("userEmail", body.email);
+                localStorage.setItem("userName", body.email.split('@')[0]);
+                localStorage.setItem("userType", "hearing"); // default
 
-        let payload = null;
-        try {
-            payload = await response.json();
-        } catch (e) {
-            payload = null;
-        }
-
-        if (!response.ok) {
-            if (response.status === 401) {
-                clearToken();
-                try {
-                    localStorage.removeItem("userName");
-                    localStorage.removeItem("userType");
-                    localStorage.removeItem("userRole");
-                    localStorage.removeItem("currentUser");
-                } catch (e) {}
-                
-                // Avoid infinite redirect loops if we are already on a login/signup page
-                if (!window.location.pathname.endsWith("login.html") && !window.location.pathname.endsWith("signup.html")) {
-                    window.location.replace(window.location.pathname.includes("/dashboards/") ? "../login.html" : "login.html");
-                }
+                const user = generateMockUser();
+                return generateMockAuthResponse(user);
             }
-            const message = payload?.detail || payload?.message || `Request failed: ${response.status}`;
-            throw new Error(message);
+            throw new Error("Invalid email or password");
         }
 
-        return payload;
+        if (path === "/api/auth/signup" && options.method === "POST") {
+            const body = JSON.parse(options.body);
+            if (body.email && body.password && body.firstName && body.lastName) {
+                // Store user info
+                localStorage.setItem("userEmail", body.email);
+                localStorage.setItem("userName", `${body.firstName} ${body.lastName}`);
+                localStorage.setItem("userType", body.userType || "hearing");
+                localStorage.setItem("firstName", body.firstName);
+                localStorage.setItem("lastName", body.lastName);
+
+                const user = generateMockUser();
+                return generateMockAuthResponse(user);
+            }
+            throw new Error("Invalid signup data");
+        }
+
+        if (path === "/api/auth/forgot-password" && options.method === "POST") {
+            // Always return success for security (don't reveal if email exists)
+            return { message: "If this email is registered, a reset link has been sent." };
+        }
+
+        if (path === "/api/auth/dev-auto-login" && options.method === "POST") {
+            // Mock dev auto-login
+            const user = {
+                id: "admin-user-id",
+                name: "Administrator",
+                email: "admin@example.com",
+                userType: "admin",
+                avatar: null
+            };
+            localStorage.setItem("userEmail", user.email);
+            localStorage.setItem("userName", user.name);
+            localStorage.setItem("userType", user.userType);
+            return generateMockAuthResponse(user);
+        }
+
+        if (path === "/api/auth/dev-mode-status") {
+            return { devMode: true }; // Always show dev panel in offline mode
+        }
+
+        if (path === "/api/auth/me" && options.method === "GET") {
+            if (isLoggedIn()) {
+                return { user: generateMockUser() };
+            }
+            throw new Error("Not authenticated");
+        }
+
+        throw new Error(`Auth endpoint not implemented: ${path}`);
     }
 
-    function login(email, password) {
-        return request("/api/auth/login", {
-            method: "POST",
-            body: JSON.stringify({ email, password }),
-        });
+    /* ── Admin Endpoints ── */
+    function handleAdminEndpoints(path, options) {
+        if (path === "/api/admin/stats" && options.method === "GET") {
+            return {
+                usersTotal: 1542,
+                chatsTotal: 8930,
+                usersByType: {
+                    hearing: 820,
+                    deaf: 512,
+                    admin: 10
+                }
+            };
+        }
+
+        if (path === "/api/admin/users" && options.method === "GET") {
+            // Return mock users list
+            return [
+                {
+                    id: "1",
+                    name: "Administrator",
+                    email: "admin@example.com",
+                    userType: "admin",
+                    createdAt: "2026-08-01T10:00:00Z"
+                },
+                {
+                    id: "2",
+                    name: "Demo User",
+                    email: "demo@example.com",
+                    userType: "hearing",
+                    createdAt: "2026-08-15T14:30:00Z"
+                }
+            ];
+        }
+
+        if (path.startsWith("/api/admin/users/") && options.method === "DELETE") {
+            // Mock delete user
+            return { success: true };
+        }
+
+        if (path === "/api/admin/users" && options.method === "POST") {
+            // Mock create user
+            const body = JSON.parse(options.body);
+            return {
+                id: "new-user-id",
+                ...body,
+                createdAt: new Date().toISOString()
+            };
+        }
+
+        throw new Error(`Admin endpoint not implemented: ${path}`);
     }
 
-    function signup(data) {
-        return request("/api/auth/signup", {
-            method: "POST",
-            body: JSON.stringify(data),
-        });
+    /* ── Chats Endpoints ── */
+    function handleChatsEndpoints(path, options) {
+        if (path === "/api/chats" && options.method === "GET") {
+            // Return chats from localStorage or empty array
+            const chatsJson = localStorage.getItem("mockChats") || "[]";
+            return { chats: JSON.parse(chatsJson) };
+        }
+
+        if (path === "/api/chats" && options.method === "POST") {
+            const body = JSON.parse(options.body);
+            const newChat = {
+                id: "chat-" + Date.now(),
+                title: body.title,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+            };
+
+            // Store in localStorage
+            const chats = JSON.parse(localStorage.getItem("mockChats") || "[]");
+            chats.push(newChat);
+            localStorage.setItem("mockChats", JSON.stringify(chats));
+
+            return { chat: newChat };
+        }
+
+        if (path.startsWith("/api/chats/") && path.endsWith("/messages") && options.method === "GET") {
+            const chatId = path.split("/")[2];
+            const messagesJson = localStorage.getItem(`mockMessages-${chatId}`) || "[]";
+            return { messages: JSON.parse(messagesJson) };
+        }
+
+        if (path.startsWith("/api/chats/") && path.endsWith("/messages") && options.method === "POST") {
+            const chatId = path.split("/")[2];
+            const body = JSON.parse(options.body);
+
+            const newMessage = {
+                id: "msg-" + Date.now(),
+                chatId,
+                content: body.content,
+                role: "user",
+                createdAt: new Date().toISOString()
+            };
+
+            // Store message
+            const messages = JSON.parse(localStorage.getItem(`mockMessages-${chatId}`) || "[]");
+            messages.push(newMessage);
+            localStorage.setItem(`mockMessages-${chatId}`, JSON.stringify(messages));
+
+            // Generate mock AI response
+            const aiResponse = {
+                id: "msg-ai-" + Date.now(),
+                chatId,
+                content: `This is a mock AI response to: "${body.content}"`,
+                role: "assistant",
+                createdAt: new Date().toISOString()
+            };
+
+            messages.push(aiResponse);
+            localStorage.setItem(`mockMessages-${chatId}`, JSON.stringify(messages));
+
+            return { assistantMessage: aiResponse };
+        }
+
+        if (path.startsWith("/api/chats/") && path.endsWith("/pin") && options.method === "PATCH") {
+            // Mock toggle pin
+            return { chat: { pinned: true } };
+        }
+
+        if (path.startsWith("/api/chats/") && options.method === "DELETE") {
+            // Mock delete chat
+            return { success: true };
+        }
+
+        throw new Error(`Chats endpoint not implemented: ${path}`);
     }
 
-    function forgotPassword(email) {
-        return request("/api/auth/forgot-password", {
-            method: "POST",
-            body: JSON.stringify({ email }),
-        });
+    /* ── Preferences Endpoints ── */
+    function handlePreferencesEndpoints(path, options) {
+        if (path === "/api/preferences" && options.method === "GET") {
+            const prefsJson = localStorage.getItem("mockPreferences") || "{}";
+            return JSON.parse(prefsJson);
+        }
+
+        if (path === "/api/preferences" && options.method === "PUT") {
+            const body = JSON.parse(options.body);
+            localStorage.setItem("mockPreferences", JSON.stringify(body.data || {}));
+            return { success: true };
+        }
+
+        throw new Error(`Preferences endpoint not implemented: ${path}`);
     }
 
-    function devAutoLogin() {
-        /* Only available when the server is running with VVS_DEV_MODE=1.
-           Returns the same shape as login() / signup(). */
-        return request("/api/auth/dev-auto-login", { method: "POST" });
+    /* ── Device Endpoints ── */
+    function handleDeviceEndpoints(path, options) {
+        if (path.startsWith("/api/input/") && options.method === "POST") {
+            const deviceType = path.split("/")[2];
+            const body = JSON.parse(options.body);
+            const active = body.active;
+
+            // Store device state
+            localStorage.setItem(`device-${deviceType}`, active);
+
+            return { active };
+        }
+
+        throw new Error(`Device endpoint not implemented: ${path}`);
     }
 
-    function devModeStatus() {
-        return request("/api/auth/dev-mode-status");
-    }
+    /* ── Pipeline Endpoints ── */
+    function handlePipelineEndpoints(path, options) {
+        if (path === "/api/pipeline/status" && options.method === "GET") {
+            return {
+                flows: {
+                    sign_to_voice: {
+                        ready: true,
+                        vision: { ready: true, message: "MediaPipe ready" }
+                    },
+                    voice_to_sign: {
+                        ready: true,
+                        transcription: { ready: true, message: "Whisper ready" },
+                        rendering: { ready: true, message: "Stable Diffusion ready" }
+                    }
+                }
+            };
+        }
 
-    function getMe() {
-        return request("/api/auth/me");
-    }
+        if (path === "/api/pipeline/sign-to-voice/recognize" && options.method === "POST") {
+            // Mock sign recognition - return random sign
+            const signs = ["Hello", "Yes", "No", "Please", "Sorry", "Thank you", "Help", "Water"];
+            const randomSign = signs[Math.floor(Math.random() * signs.length)];
 
-    function getAdminStats() {
-        return request("/api/admin/stats");
-    }
+            return {
+                text: randomSign,
+                confidence: 0.85 + Math.random() * 0.1, // 0.85-0.95
+                handsDetected: 1,
+                message: `Recognized: ${randomSign}`
+            };
+        }
 
-    function getChats() {
-        return request("/api/chats");
-    }
+        if (path === "/api/pipeline/sign-to-voice/speak" && options.method === "POST") {
+            // Mock sign to speech
+            const body = JSON.parse(options.body);
+            return {
+                ready: true,
+                message: `Speaking: ${body.text || "Hello"}`,
+                audioBase64: "", // Empty as we'll use browser TTS
+                audioMimeType: "audio/wav"
+            };
+        }
 
-    function createChat(title = "New conversation") {
-        return request("/api/chats", {
-            method: "POST",
-            body: JSON.stringify({ title }),
-        });
-    }
+        if (path === "/api/pipeline/voice-to-sign/transcribe" && options.method === "POST") {
+            // Mock voice transcription
+            return {
+                text: "This is a mock transcription of your speech",
+                message: "Transcription completed (mock)"
+            };
+        }
 
-    function deleteChat(chatId) {
-        return request(`/api/chats/${chatId}`, { method: "DELETE" });
-    }
+        if (path === "/api/pipeline/voice-to-sign/render" && options.method === "POST") {
+            // Mock voice to sign rendering
+            const body = JSON.parse(options.body);
+            return {
+                imageUrl: "", // No actual image, will use placeholder
+                message: `Rendering sign for: "${body.text || "Hello"}" (mock)`
+            };
+        }
 
-    function togglePinChat(chatId) {
-        return request(`/api/chats/${chatId}/pin`, { method: "PATCH" });
-    }
-
-    function getMessages(chatId) {
-        return request(`/api/chats/${chatId}/messages`);
-    }
-
-    function sendMessage(chatId, content) {
-        return request(`/api/chats/${chatId}/messages`, {
-            method: "POST",
-            body: JSON.stringify({ content }),
-        });
-    }
-
-    function getPreferences() {
-        return request("/api/preferences");
-    }
-
-    function savePreferences(data) {
-        return request("/api/preferences", {
-            method: "PUT",
-            body: JSON.stringify({ data }),
-        });
-    }
-
-    function toggleDevice(type, active) {
-        return request(`/api/input/${type}`, {
-            method: "POST",
-            body: JSON.stringify({ active }),
-        });
-    }
-
-    /** Pipeline stubs — wire OpenCV, Whisper, TTS, SD on the server later. */
-    function pipelineStatus() {
-        return request("/api/pipeline/status");
-    }
-
-    function pipelineSignRecognize(body) {
-        return request("/api/pipeline/sign-to-voice/recognize", {
-            method: "POST",
-            body: JSON.stringify(body || {}),
-        });
-    }
-
-    function pipelineSignSpeak(body) {
-        return request("/api/pipeline/sign-to-voice/speak", {
-            method: "POST",
-            body: JSON.stringify(body || {}),
-        });
-    }
-
-    function pipelineVoiceTranscribe(body) {
-        return request("/api/pipeline/voice-to-sign/transcribe", {
-            method: "POST",
-            body: JSON.stringify(body || {}),
-        });
-    }
-
-    function pipelineVoiceRender(body) {
-        return request("/api/pipeline/voice-to-sign/render", {
-            method: "POST",
-            body: JSON.stringify(body || {}),
-        });
-    }
-
-    function getAdminUsers() {
-        return request("/api/admin/users");
-    }
-
-    function deleteAdminUser(userId) {
-        return request(`/api/admin/users/${userId}`, {
-            method: "DELETE",
-        });
-    }
-
-    function createAdminUser(data) {
-        return request("/api/admin/users", {
-            method: "POST",
-            body: JSON.stringify(data),
-        });
+        throw new Error(`Pipeline endpoint not implemented: ${path}`);
     }
 
     return {
@@ -248,6 +401,6 @@ const ApiClient = (() => {
         pipelineSignRecognize,
         pipelineSignSpeak,
         pipelineVoiceTranscribe,
-        pipelineVoiceRender,
+        pipelineVoiceRender
     };
 })();

@@ -10,7 +10,8 @@
     <meta name="theme-color" content="#f4f4f5" media="(prefers-color-scheme: light)">
     <meta http-equiv="X-Content-Type-Options" content="nosniff">
     <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin">
-    <meta http-equiv="Permissions-Policy" content="geolocation=(), microphone=(self), camera=(self), payment=(), usb=()">
+    <meta http-equiv="Permissions-Policy"
+        content="geolocation=(), microphone=(self), camera=(self), payment=(), usb=()">
     <link rel="icon" type="image/png" href="images/transparent-logo.svg">
     <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -50,7 +51,8 @@
                     translation</span>
             </h1>
             <p style="font-size: 18px; color: rgba(255,255,255,0.75); line-height: 1.6; font-weight: 400;">
-                Join VoiceVerSign and break communication barriers. Experience seamless, real-time speech to sign language
+                Join VoiceVerSign and break communication barriers. Experience seamless, real-time speech to sign
+                language
                 translation today.
             </p>
         </div>
@@ -65,29 +67,33 @@
                 <div class="form-message" id="signupFormMessage" role="alert" aria-live="polite"></div>
                 <div class="name-grid">
                     <div class="form-group">
-                        <label class="form-label" for="firstName">First Name <span class="req" aria-hidden="true">*</span></label>
-                        <input class="form-input" id="firstName" name="firstName" type="text"
-                            placeholder="Jane" autocomplete="given-name" required aria-required="true">
+                        <label class="form-label" for="firstName">First Name <span class="req"
+                                aria-hidden="true">*</span></label>
+                        <input class="form-input" id="firstName" name="firstName" type="text" autocomplete="given-name"
+                            required aria-required="true">
                     </div>
                     <div class="form-group">
-                        <label class="form-label" for="lastName">Last Name <span class="req" aria-hidden="true">*</span></label>
-                        <input class="form-input" id="lastName" name="lastName" type="text"
-                            placeholder="Doe" autocomplete="family-name" required aria-required="true">
+                        <label class="form-label" for="lastName">Last Name <span class="req"
+                                aria-hidden="true">*</span></label>
+                        <input class="form-input" id="lastName" name="lastName" type="text" autocomplete="family-name"
+                            required aria-required="true">
                     </div>
                 </div>
 
                 <div class="form-group">
                     <label class="form-label" for="email">Email <span class="req" aria-hidden="true">*</span></label>
-                    <input class="form-input" id="email" name="email" type="email" placeholder="you@example.com"
-                        autocomplete="email" autocapitalize="none" spellcheck="false" required aria-required="true">
+                    <input class="form-input" id="email" name="email" type="email" autocomplete="email"
+                        placeholder="Email Address" autocapitalize="none" spellcheck="false" required
+                        aria-required="true">
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="password">Password <span class="req" aria-hidden="true">*</span></label>
+                    <label class="form-label" for="password">Password <span class="req"
+                            aria-hidden="true">*</span></label>
                     <div class="input-wrapper">
                         <input class="form-input" id="password" name="password" type="password"
-                            placeholder="Create a password" autocomplete="new-password" minlength="8"
-                            required aria-required="true" aria-describedby="strengthText">
+                            placeholder="Create a password" autocomplete="new-password" minlength="8" required
+                            aria-required="true" aria-describedby="strengthText">
                         <button type="button" class="input-icon" onclick="togglePasswordVisibility('password')"
                             aria-label="Show password" aria-controls="password">
                             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -99,7 +105,8 @@
                         </button>
                     </div>
                     <div class="password-strength">
-                        <div class="strength-bar" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0">
+                        <div class="strength-bar" role="progressbar" aria-valuemin="0" aria-valuemax="4"
+                            aria-valuenow="0">
                             <div id="strengthFill" class="strength-fill"></div>
                         </div>
                         <div id="strengthText" class="strength-text">Use 8+ characters with mixed types</div>
@@ -107,10 +114,12 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label" for="confirmPassword">Confirm Password <span class="req" aria-hidden="true">*</span></label>
+                    <label class="form-label" for="confirmPassword">Confirm Password <span class="req"
+                            aria-hidden="true">*</span></label>
                     <div class="input-wrapper">
                         <input class="form-input" id="confirmPassword" name="confirmPassword" type="password"
-                            placeholder="Confirm your password" autocomplete="new-password" required aria-required="true">
+                            placeholder="Confirm your password" autocomplete="new-password" required
+                            aria-required="true">
                         <button type="button" class="input-icon" onclick="togglePasswordVisibility('confirmPassword')"
                             aria-label="Show password" aria-controls="confirmPassword">
                             <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -147,7 +156,8 @@
 
                 <div class="checkbox-wrapper" style="margin-bottom: 20px;">
                     <input type="checkbox" id="terms" name="terms" class="checkbox" required aria-required="true">
-                    <label for="terms" class="checkbox-label">I agree to the <a href="#" class="form-link">terms</a> and <a href="#" class="form-link">privacy policy</a></label>
+                    <label for="terms" class="checkbox-label">I agree to the <a href="#" class="form-link">terms</a> and
+                        <a href="#" class="form-link">privacy policy</a></label>
                 </div>
 
                 <button type="submit" class="uiverse-btn">Create Account</button>
@@ -174,7 +184,8 @@
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                     aria-hidden="true">
                     <circle cx="12" cy="12" r="4" />
-                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                    <path
+                        d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
                 </svg>
                 <svg class="theme-switch__icon theme-switch__icon--moon" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
